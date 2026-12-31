@@ -290,45 +290,53 @@ public class FinanceController {
         List<Expense> exp = expenses.findByOwnerId(u.getId());
         List<Investment> inv = investments.findByOwnerId(u.getId());
 
-        StringBuilder csv = new StringBuilder();
-        csv.append("Type,Date,Description,Amount,Category\n");
+        StringBuilder csv = new StringBuilder("Type,Date,Description,Amount,Category\\n");
 
-        for (Income i : inc) {
+        for (Income income : inc) {
             csv.append("Income,")
-               .append(i.getDate() == null ? "" : i.getDate())
-               .append(",\"")
-               .append(i.getDescription() == null ? "" : i.getDescription().replace("\"", "\"\""))
-               .append("\",")
-               .append(i.getAmount() == null ? 0 : i.getAmount())
-               .append(",\n");
+                    .append(csvCell(income.getDate()))
+                    .append(",")
+                    .append(csvCell(income.getDescription()))
+                    .append(",")
+                    .append(income.getAmount() == null ? 0 : income.getAmount())
+                    .append(",\\n");
         }
 
-        for (Expense e : exp) {
+        for (Expense expense : exp) {
             csv.append("Expense,")
-               .append(e.getDate() == null ? "" : e.getDate())
-               .append(",\"")
-               .append(e.getDescription() == null ? "" : e.getDescription().replace("\"", "\"\""))
-               .append("\",")
-               .append(e.getAmount() == null ? 0 : e.getAmount())
-               .append(",")
-               .append(e.getCategory() == null ? "Other" : e.getCategory())
-               .append("\n");
+                    .append(csvCell(expense.getDate()))
+                    .append(",")
+                    .append(csvCell(expense.getDescription()))
+                    .append(",")
+                    .append(expense.getAmount() == null ? 0 : expense.getAmount())
+                    .append(",")
+                    .append(csvCell(expense.getCategory() == null ? "Other" : expense.getCategory()))
+                    .append("\\n");
         }
 
-        for (Investment iv : inv) {
+        for (Investment investment : inv) {
             csv.append("Investment,")
-               .append(iv.getDate() == null ? "" : iv.getDate())
-               .append(",\"")
-               .append(iv.getDescription() == null ? "" : iv.getDescription().replace("\"", "\"\""))
-               .append("\",")
-               .append(iv.getAmount() == null ? 0 : iv.getAmount())
-               .append(",\n");
+                    .append(csvCell(investment.getDate()))
+                    .append(",")
+                    .append(csvCell(investment.getDescription()))
+                    .append(",")
+                    .append(investment.getAmount() == null ? 0 : investment.getAmount())
+                    .append(",\\n");
         }
 
         return ResponseEntity.ok()
-                .header("Content-Type", "text/csv")
+                .header("Content-Type", "text/csv; charset=UTF-8")
                 .header("Content-Disposition", "attachment; filename=spendwise_export.csv")
                 .body(csv.toString());
+    }
+
+    private String csvCell(Object value) {
+        String text = value == null ? "" : value.toString();
+        // Prevent spreadsheet applications from evaluating user-entered formula-like text.
+        if (text.matches("(?s)^[\\\\s]*[=+@\\\\-].*") || text.startsWith("\\t") || text.startsWith("\\r")) {
+            text = "'" + text;
+        }
+        return "\"" + text.replace("\"", "\"\"") + "\"";
     }
 
     @GetMapping("/daily-spending")
