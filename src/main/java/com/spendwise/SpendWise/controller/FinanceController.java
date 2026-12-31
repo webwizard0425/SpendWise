@@ -290,7 +290,7 @@ public class FinanceController {
         List<Expense> exp = expenses.findByOwnerId(u.getId());
         List<Investment> inv = investments.findByOwnerId(u.getId());
 
-        StringBuilder csv = new StringBuilder("Type,Date,Description,Amount,Category\\n");
+        StringBuilder csv = new StringBuilder("Type,Date,Description,Amount,Category\n");
 
         for (Income income : inc) {
             csv.append("Income,")
@@ -299,7 +299,7 @@ public class FinanceController {
                     .append(csvCell(income.getDescription()))
                     .append(",")
                     .append(income.getAmount() == null ? 0 : income.getAmount())
-                    .append(",\\n");
+                    .append(",\n");
         }
 
         for (Expense expense : exp) {
@@ -311,7 +311,7 @@ public class FinanceController {
                     .append(expense.getAmount() == null ? 0 : expense.getAmount())
                     .append(",")
                     .append(csvCell(expense.getCategory() == null ? "Other" : expense.getCategory()))
-                    .append("\\n");
+                    .append("\n");
         }
 
         for (Investment investment : inv) {
@@ -321,7 +321,7 @@ public class FinanceController {
                     .append(csvCell(investment.getDescription()))
                     .append(",")
                     .append(investment.getAmount() == null ? 0 : investment.getAmount())
-                    .append(",\\n");
+                    .append(",\n");
         }
 
         return ResponseEntity.ok()
@@ -333,7 +333,7 @@ public class FinanceController {
     private String csvCell(Object value) {
         String text = value == null ? "" : value.toString();
         // Prevent spreadsheet applications from evaluating user-entered formula-like text.
-        if (text.matches("(?s)^[\\\\s]*[=+@\\\\-].*") || text.startsWith("\\t") || text.startsWith("\\r")) {
+        if (text.matches("(?s)^[\\s]*[=+@\\-].*") || text.startsWith("\t") || text.startsWith("\r")) {
             text = "'" + text;
         }
         return "\"" + text.replace("\"", "\"\"") + "\"";
