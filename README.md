@@ -117,7 +117,7 @@ Create the schema if it does not already exist:
 CREATE DATABASE jdbc;
 ```
 
-Open `src/main/resources/application.properties` and configure the datasource URL, username, and password for your local MySQL installation. The checked-in file currently contains local credentials; replace them with your own and do not commit real credentials.
+Open `src/main/resources/application.properties` and configure the datasource URL, username, and password for your local MySQL installation. The checked-in file reads credentials from `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` environment variables. Set these for your local MySQL installation; do not commit real credentials.
 
 For a safer setup, move database credentials, the Gemini API key, and the JWT signing secret to environment-backed Spring properties before deploying. The existing `.env.example` is not currently wired to the datasource properties and contains PostgreSQL settings, so it should not be treated as a working configuration file.
 
@@ -185,7 +185,7 @@ Build the backend from the repository root:
 .\mvnw.cmd clean package
 ```
 
-The root-level `build-frontend.ps1` helper runs the frontend install/build commands and then runs Maven packaging. The current `pom.xml` does not define the `with-frontend` profile described in the previous README, nor does it configure a Maven frontend plugin. The helper script itself does not contain a copy step from `frontend/dist` to `src/main/resources/static`; therefore, do not assume that the packaged JAR automatically includes the newly built React app without verifying or adding that copy step.
+The root-level `build-frontend.ps1` helper runs the frontend install/build commands, copies the contents of `frontend/dist` into `src/main/resources/static`, and then runs Maven packaging. This is the supported helper for building a JAR that includes the latest React frontend. The `pom.xml` does not use a Maven frontend plugin.
 
 ## Important implementation notes
 
